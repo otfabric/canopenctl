@@ -6,6 +6,21 @@ with the version bump). It computes the tag, builds the binaries for linux
 publishes the GitHub release with the section of this file that matches the
 version as its notes. Add the section before running it.
 
+## v0.8.4
+
+**Date:** 2026-11-30
+**Previous release:** v0.8.3
+
+No command or flag is added or changed.
+
+### Changed
+
+- Built on go-canopen v0.7.2 (was v0.7.1) (go-canopen RELEASE.md, v0.7.2). What that means for canopenctl:
+  - `simulate`: a simulated node that receives an NMT stop command (for itself or for all nodes) no longer answers an SDO request that arrives after the command. Before, a request received between the command and the node's state change (a slow log handler, a loaded host) could still be answered while the node already reported Stopped. canopenctl sets no NMT Authorizer, so every stop is applied as before.
+  - `lss assign-all`: when the Fastscan that selects a device restarts after lost frames, it no longer listens 2, 4 and then 8 times `--window` for the whole attempt. It listens twice the longest time an answer took so far, from 1 to 8 times `--window` (the first query, which every unconfigured device answers, waits up to 8 windows). On a bus that loses frames but answers in time, an assignment keeps the configured window and finishes sooner; a device that answers late (up to twice `--window`) is still found, after one restart. `lss fastscan` and `boot --lss` list devices as before.
+
+---
+
 ## v0.8.3
 
 **Date:** 2026-11-30
