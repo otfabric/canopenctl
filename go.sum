@@ -5,8 +5,8 @@ github.com/inconshreveable/mousetrap v1.1.0 h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2
 github.com/inconshreveable/mousetrap v1.1.0/go.mod h1:vpF70FUmC8bwa3OWnCshd2FqLfsEA9PFc4w1p2J65bw=
 github.com/otfabric/go-canbus v0.11.1 h1:Ai2zK1G3lNxcm2hoL39PfZxBmoqTFJ9yzozJcsEzL6o=
 github.com/otfabric/go-canbus v0.11.1/go.mod h1:lRw3xLmveRdAIPB9gVPYAymEQ0XI9oVCDYhfHr2NzJ4=
-github.com/otfabric/go-canopen v0.6.4 h1:++4LYuTVa2HAINmtZs4GHQOyA+TVXiFX4yHwXPbC2qQ=
-github.com/otfabric/go-canopen v0.6.4/go.mod h1:Y1GL4rnDmcKkNMpZ9lLJEvK0VOk+Z7fCOpmkJoCvyFw=
+github.com/otfabric/go-canopen v0.7.1 h1:aQhGAmvYp1pX4MdFyXmusrMOCSPWy7uJhuCNbPYeabI=
+github.com/otfabric/go-canopen v0.7.1/go.mod h1:Y1GL4rnDmcKkNMpZ9lLJEvK0VOk+Z7fCOpmkJoCvyFw=
 github.com/otfabric/go-serial v0.5.0 h1:hbKs9n/XLa7NnFlG3ftoNRIBsRkeS9NTO2tbqOyS1O4=
 github.com/otfabric/go-serial v0.5.0/go.mod h1:CGEz7RtffVDY/EBU8oN/ydSCjMOdtRpB0LNTc8BmSUQ=
 github.com/russross/blackfriday/v2 v2.1.0/go.mod h1:+Rmxgy9KzJVeS9/2gXHxylqXiyQDYRxCVz55jmeOWTM=
