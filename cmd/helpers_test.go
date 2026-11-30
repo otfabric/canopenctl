@@ -200,6 +200,36 @@ func port(t *testing.T) *canbus.Bus {
 	return b
 }
 
+// listen subscribes a probe to the shared virtual bus. It receives every
+// frame delivered from now on.
+func listen(t *testing.T) *canbus.Subscription {
+	t.Helper()
+	s, err := port(t).Subscribe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = s.Close() })
+	return s
+}
+
+// awaitBootUp waits until probe receives the boot-up message of node id.
+// The virtual bus delivers a frame to the ports open at its delivery, in
+// one global order: a port opened afterwards never receives that boot-up.
+func awaitBootUp(t *testing.T, probe *canbus.Subscription, id canopen.NodeID) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	for {
+		f, err := probe.Receive(ctx)
+		if err != nil {
+			t.Fatalf("no boot-up of node %d: %v", id, err)
+		}
+		if f.ID == canbus.ID(0x700+uint32(id)) && f.Len == 1 && f.Data[0] == 0 {
+			return
+		}
+	}
+}
+
 // fdPort opens a CAN FD bus on the shared virtual bus, closed with the
 // test.
 func fdPort(t *testing.T) *canbus.Bus {

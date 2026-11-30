@@ -5,7 +5,9 @@ package cmd
 import (
 	"context"
 	"testing"
+	"time"
 
+	"github.com/otfabric/go-canbus/virtual"
 	"github.com/otfabric/go-canopen"
 	"github.com/otfabric/go-canopen/nmt"
 	"github.com/otfabric/go-canopen/od"
@@ -49,7 +51,17 @@ func TestHeartbeatWatch(t *testing.T) {
 	want(t, r, 1, `"type":"heartbeat"`, `"event":"state-change"`, `"event":"timeout"`, `"event":"resumed"`, `"type":"summary"`, `"timeouts":1`, `"dropped":0`)
 	// Text output, and a boot-up.
 	fresh(t)
+	// Send only queues a frame: the virtual bus delivers it later, to the
+	// ports open then. A watch opened before node 6's boot-up is delivered
+	// reports that boot-up as its first event, and the count of 2 ends
+	// before the first heartbeat (seen on a loaded CI host). The boot-up
+	// is held on the bus here, so that the race is lost every time unless
+	// the test waits for the delivery.
+	probe := listen(t)
+	sharedVirtual().SetFaults(virtual.Faults{Delay: 1, DelayBy: 200 * time.Millisecond})
 	m := ioNode(t, 6)
+	sharedVirtual().SetFaults(virtual.Faults{})
+	awaitBootUp(t, probe, 6)
 	_ = m.Dictionary().SetUint(od.IndexProducerHeartbeat, 0, 10)
 	c = background(t, "heartbeat", "watch", "-i", "virtual", "--count", "2")
 	c.waitOut("node 6 unknown -> pre-operational")
