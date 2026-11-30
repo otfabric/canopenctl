@@ -6,6 +6,22 @@ with the version bump). It computes the tag, builds the binaries for linux
 publishes the GitHub release with the section of this file that matches the
 version as its notes. Add the section before running it.
 
+## v0.8.3
+
+**Date:** 2026-11-30
+**Previous release:** v0.8.2
+
+No command or flag is added or changed.
+
+### Changed
+
+- Built on go-canopen v0.7.1 (was v0.6.4) (go-canopen RELEASE.md, v0.7.0 and v0.7.1). What that means for canopenctl:
+  - `sdo` commands: an initiate response for the requested object but of another kind than the request (a download confirmation while an upload waits, and the reverse) is ignored as stale instead of ending the transfer with abort 0x05040001. On a bus that repeats and delays frames, a repeated confirmation can no longer confirm a later download whose request was lost. A server that only ever answers with the wrong kind of response now ends in the SDO timeout instead of a protocol error.
+  - `simulate`: the simulated nodes run the application's dictionary hooks, handlers and watchers on a goroutine of their own; one that panics or calls `runtime.Goexit` is logged and the service goes on. canopenctl sets no Authorizer, so every request is served as before.
+- The release workflow uses otfabric/.github `go-binary-release.yml` v3.9.0 (was v3.8.0), which refuses release notes marked as a draft.
+
+---
+
 ## v0.8.2
 
 **Date:** 2026-11-16
