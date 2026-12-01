@@ -6,6 +6,23 @@ with the version bump). It computes the tag, builds the binaries for linux
 publishes the GitHub release with the section of this file that matches the
 version as its notes. Add the section before running it.
 
+## v0.9.0
+
+**Date:** 2026-12-01
+**Previous release:** v0.8.4
+
+No command or flag is added or changed.
+
+### Changed
+
+- Built on go-canopen v0.8.0 (was v0.7.2) (go-canopen RELEASE.md, v0.8.0). What that means for canopenctl:
+  - **`simulate`: the simulated node reports a new NMT state only once its services are switched.** Its heartbeat, its node guarding answer, the `state` record of `simulate` (`-> operational`, text and JSON) and the state in its `summary` say Operational only once the node's PDOs (and MPDOs) run, and Pre-operational, Stopped or Initialising only once they stopped; while a transition runs the node reports the state it leaves. Before, the node took the state and reported it first and switched its PDOs afterwards, so a master that sent process data, or a SYNC, on the Operational heartbeat could lose it. This is the order of CiA 301 (9.4.2.2.3) and of Lely. `nmt start --wait` against a simulated node therefore returns once its PDOs run, and a master (canopenctl's `boot`, a PLC) can rely on the Operational heartbeat. The `state` record of a transition appears slightly later than before; its fields are unchanged.
+  - `simulate`: a state change of the simulated node waits for the one that is running (an NMT command, `--auto-start`, a reset), so two never overlap. A PDO whose configuration is not usable (its mapping names an object the dictionary lacks) stays inactive and the node enters Operational with the usable ones, as before (go-canopen now documents and tests this).
+  - `simulate --fd`: a simulated CANopen FD node that receives an NMT stop command (for itself or for all nodes) no longer answers a USDO request that arrives after the command, as v0.8.4 did for SDO. Before, a request received between the command and the node's state change (a slow log handler, a loaded host) could still be answered while the node already reported Stopped. canopenctl sets no NMT Authorizer, so every stop is applied as before.
+  - New in the library, not used by canopenctl: `usdo.WithStopFence` (the node sets it on its own USDO server), `usdo.Server.Enabled` and `nmt.WithTransitionHandler`.
+
+---
+
 ## v0.8.4
 
 **Date:** 2026-11-30
