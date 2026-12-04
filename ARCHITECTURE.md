@@ -72,4 +72,6 @@ Streams write a line of text or a JSON Lines record per event and a summary.
 **Concurrency.** go-canopen services deliver events on their own goroutines
 (heartbeat consumer, EMCY consumer, PDO listener, node state handler);
 commands forward them through buffered channels to the command goroutine,
-which alone writes output.
+which alone writes output. canopenctl starts no goroutine of its own and runs no
+application code (no plugin, script or hook), so the callback isolation
+rows C1–C12 do not apply (TESTING.md, "Callback isolation").

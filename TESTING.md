@@ -211,6 +211,37 @@ canopen-interop or go-canopen's interop suite too):
 | lely | lss-fastscan-configured | Lely's LSS slave answers Fastscan whatever its node-ID: `lss fastscan` lists the configured node 5 (0x4F answers on 0x7E4) |
 | lely | eds-object-links | Lely's dcf-tools reject `[xxxxObjectLinks]` sections (v0.1 suite) |
 
+## Callback isolation (C1–C12)
+
+The rows C1–C12 of otfabric/engineering's concurrency standard (policy
+1.8, "Callback regression evidence") are tests for every type that calls
+application code. canopenctl calls none: it loads no plugin, script or
+hook, and takes no function, logger, store or transport from its user.
+Commands run on one goroutine (and the signal context of `cmd/root.go`);
+canopenctl starts no goroutine of its own. The functions it gives
+go-canopen run on go-canopen's goroutines, and go-canopen's review covers
+how they are run: the event handlers of `emcy watch`, `heartbeat watch`,
+`pdo watch` and `boot`, `simulate`'s state handler and the in-memory
+program of `simulate --program`. Each only queues into a fixed buffer
+(`streamQueue`, `simStateQueue`) without blocking and counts what it
+drops (`cmd/dropped_test.go`), or records under a mutex that guards only
+its own fields. So no row has a mechanism to test here:
+
+| # | Scenario | Status | Reason |
+|---|---|---|---|
+| C1 | A callback blocks indefinitely | n/a | no application code runs in canopenctl; its own handlers never block (a full queue drops and counts) |
+| C2 | A callback re-enters the API that called it | n/a | canopenctl has no API for application code; its handlers call nothing in go-canopen |
+| C3 | A callback calls another API | n/a | no canopenctl lock is held across code it does not own: `bootEvents.mu`, the `mu` of `pdo watch`, `memProgram.mu`, `slcanMu` and `virtualMu` guard field and map updates and a non-blocking send |
+| C4 | A callback calls `Close` | n/a | canopenctl has no `Close` for application code; its handlers never close the service that calls them |
+| C5 | Every execution reservation is occupied | n/a | canopenctl has no executor or execution budget |
+| C6 | Timeouts repeat under sustained load | n/a | canopenctl has no callback timeout and starts no goroutine per callback; its queues have a fixed size |
+| C7 | A result arrives late | n/a | canopenctl applies no result of application code |
+| C8 | An observer blocks or fails during a state change | n/a | canopenctl has no observer of its own state; only the command goroutine writes output, and a stdout that does not keep up costs dropped, counted records (`cmd/dropped_test.go`) |
+| C9 | A store commits and then fails | n/a | canopenctl has no store of its own; `simulate --store` uses go-canopen's `store.NewFile` |
+| C10 | A callback panics or calls `runtime.Goexit` | n/a | no application code runs under a canopenctl lock or on a canopenctl goroutine |
+| C11 | Shutdown while a callback is abandoned | n/a | canopenctl abandons no callback: a command ends by closing the go-canopen service and the bus it opened |
+| C12 | No callback is configured | n/a | canopenctl has no optional callback whose absence could change an allocation |
+
 ## When CI runs
 
 | Event | Workflow | What runs |
