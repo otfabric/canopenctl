@@ -179,7 +179,8 @@ type heartbeatSummary struct {
 	Timeouts uint64 `json:"timeouts"`
 	BootUps  uint64 `json:"bootUps"`
 	// Dropped counts the events of watched nodes that found the queue
-	// to the output full (the output did not keep up) and were not written.
+	// to the output full (the output did not keep up) and were not
+	// written, and those go-canopen's handler queue dropped (of any node).
 	Dropped uint64          `json:"dropped"`
 	Nodes   []heartbeatNode `json:"nodes"`
 }
@@ -293,7 +294,7 @@ dropped.`,
 					}
 				}
 			}
-			sum.Dropped = dropped.Load()
+			sum.Dropped = dropped.Load() + hc.Stats().EventsDropped
 			lost := false
 			for _, s := range hc.Nodes() {
 				if len(want) > 0 && !want[s.Node] {

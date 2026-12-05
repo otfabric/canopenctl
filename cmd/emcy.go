@@ -32,7 +32,8 @@ type emcySummary struct {
 	Resets   uint64 `json:"resets"`
 	Invalid  uint64 `json:"invalid"`
 	// Dropped counts the emergencies of watched nodes that found the
-	// queue to the output full and were not written.
+	// queue to the output full and were not written, and those
+	// go-canopen's handler queue dropped (of any node).
 	Dropped uint64 `json:"dropped"`
 }
 
@@ -124,7 +125,7 @@ code 0x0000 is an error reset. It never transmits.`,
 				}
 			}
 			s := cons.Stats()
-			sum.Received, sum.Resets, sum.Invalid, sum.Dropped = s.Received, s.Resets, s.Invalid, dropped.Load()
+			sum.Received, sum.Resets, sum.Invalid, sum.Dropped = s.Received, s.Resets, s.Invalid, dropped.Load()+s.EventsDropped
 			if a.format == "json" {
 				return st.Record("summary", "", sum)
 			}

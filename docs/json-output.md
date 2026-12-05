@@ -104,7 +104,10 @@ Streaming commands write JSON Lines: one compact object per line with
 `dropped` counts the records a stream did not write because its output did
 not keep up: the events wait in a queue (1024 for `heartbeat watch`,
 `emcy watch` and `pdo watch`, 256 state changes for `simulate`), and an event
-that finds the queue full is dropped and counted. In text output a line on
+that finds the queue full is dropped and counted. Since v0.10.0 it also
+counts the events go-canopen's own handler queue dropped before they reached
+that queue (for `heartbeat watch` and `emcy watch` possibly of nodes not
+watched). In text output a line on
 stderr reports them. `heartbeat watch` still ends with exit 1 when a
 dropped event was a timeout of a supervised node, or a node is lost at the
 end. For `monitor`, `decode` and `mpdo watch`, `dropped` counts the frames
