@@ -20,8 +20,9 @@ summaries also count what go-canopen's own handler queues dropped.
   GHSA-m2wv-m64m-9hc9 (a slow `Metrics` callback, log handler or `Block`
   subscriber on the bus reader stopped reception for every subscription).
   canopenctl sets none of them, so its commands were not exposed.
-- Built on go-canopen v0.10.0 (was v0.8.0), which contains security
-  fixes (go-canopen RELEASE.md, v0.10.0, "Security"): a slow handler of
+- Built on go-canopen v0.10.0 (was v0.8.0), which fixes
+  GHSA-29gv-3f59-4mwc and GHSA-4qg6-xw4h-g225 (go-canopen RELEASE.md,
+  v0.10.0, "Security"; affected v0.1.0 to v0.9.0): a slow handler of
   the application no longer holds up the processing of other nodes'
   frames, and the drive's callback queue is bounded. canopenctl's own
   handlers return at once; `simulate` with `--store` writes a file from
