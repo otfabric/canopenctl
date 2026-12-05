@@ -6,6 +6,41 @@ with the version bump). It computes the tag, builds the binaries for linux
 publishes the GitHub release with the section of this file that matches the
 version as its notes. Add the section before running it.
 
+## v0.10.1
+
+**Date:** 2026-12-05
+**Previous release:** v0.10.0
+
+No command or flag is added or changed.
+
+### Breaking
+
+- `sdo read --block` from a server that indicates no size and does not
+  use the CRC (a third-party device; go-canopen's server always
+  indicates the size): a lost acknowledgement now ends the transfer in
+  a timeout instead of recovering, because the client can no longer tell
+  it from a block lost whole (go-canopen RELEASE.md, v0.10.1,
+  "Breaking"). `--retries` repeats the transfer. `sdo write --block` is
+  not affected: canopenctl always indicates the size of a download.
+
+### Changed
+
+- Built on go-canopen v0.10.1 (was v0.10.0) (go-canopen RELEASE.md,
+  v0.10.1). What that means for canopenctl:
+  - `sdo read --block` and `sdo write --block`: a block whose first
+    segment was lost is sent again from its first segment instead of
+    being skipped. Before, the transfer aborted when the size or the CRC
+    was checked, and an upload from a server with neither completed with
+    the block missing.
+  - `simulate --program`: a master that sends program control (0x1F51)
+    as soon as it receives the simulated node's boot-up message is
+    served in Pre-operational. Before, a request that arrived before the
+    node took Pre-operational after sending the boot-up message could be
+    refused with abort 0x08000022. The `ready` record, which follows the
+    boot-up, and the state in the `summary` are unchanged.
+
+---
+
 ## v0.10.0
 
 **Date:** 2026-12-05
