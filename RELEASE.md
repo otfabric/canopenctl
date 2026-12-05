@@ -6,7 +6,7 @@ with the version bump). It computes the tag, builds the binaries for linux
 publishes the GitHub release with the section of this file that matches the
 version as its notes. Add the section before running it.
 
-## v0.10.1
+## v0.11.0
 
 **Date:** 2026-12-05
 **Previous release:** v0.10.0
