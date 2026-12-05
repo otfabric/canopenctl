@@ -6,6 +6,52 @@ with the version bump). It computes the tag, builds the binaries for linux
 publishes the GitHub release with the section of this file that matches the
 version as its notes. Add the section before running it.
 
+## v0.10.0
+
+**Date:** 2026-12-05
+**Previous release:** v0.9.0
+
+No command or flag is added or changed. The `dropped` counts of the
+summaries also count what go-canopen's own handler queues dropped.
+
+### Security
+
+- Built on go-canbus v0.12.0 (was v0.11.1), which fixes
+  GHSA-m2wv-m64m-9hc9 (a slow `Metrics` callback, log handler or `Block`
+  subscriber on the bus reader stopped reception for every subscription).
+  canopenctl sets none of them, so its commands were not exposed.
+- Built on go-canopen v0.10.0 (was v0.8.0), which contains security
+  fixes (go-canopen RELEASE.md, v0.10.0, "Security"): a slow handler of
+  the application no longer holds up the processing of other nodes'
+  frames, and the drive's callback queue is bounded. canopenctl's own
+  handlers return at once; `simulate` with `--store` writes a file from
+  the store, which no longer holds up the simulated node's other
+  services.
+
+### Changed
+
+- go-canopen v0.10.0 (go-canopen RELEASE.md, v0.9.0 and v0.10.0). What
+  that means for canopenctl:
+  - `heartbeat watch`, `emcy watch`, `pdo watch` and `simulate`: go-canopen
+    calls their handlers on a delivery goroutine of its own, through a
+    bounded queue, instead of on the goroutine that receives the frames.
+    The `dropped` field of their summaries, and the line on stderr, now
+    also count the events that queue dropped (`EventsDropped`); for
+    `heartbeat watch` and `emcy watch` these may belong to nodes that
+    are not watched. docs/json-output.md says so.
+  - `simulate`: a slow NMT handler, parameter store or clock of the
+    simulated node no longer holds up its other services, and `Close` at
+    the end of the command returns within go-canopen's bound. The
+    command's own handlers are fast, so its output is unchanged. The
+    `stats` of the summary carry go-canopen's new counters
+    (`eventsDropped`, `handlerAbandoned`, `logsDropped` and others).
+- go-canbus v0.12.0 (go-canbus RELEASE.md, v0.12.0): the subscriptions
+  of `monitor` and `mpdo watch` (65,536 frames) keep the newest
+  frames when full and drop the oldest; before, they dropped the newest.
+  Either way the frames are counted in `dropped` as before.
+
+---
+
 ## v0.9.0
 
 **Date:** 2026-12-01

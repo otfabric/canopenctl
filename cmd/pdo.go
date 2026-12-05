@@ -486,7 +486,7 @@ type pdoWatchSummary struct {
 	Received uint64 `json:"received"`
 	Errors   uint64 `json:"errors"`
 	// Dropped counts the PDOs that found the queue to the output full
-	// and were not written.
+	// and were not written, and those go-canopen's handler queue dropped.
 	Dropped uint64 `json:"dropped"`
 }
 
@@ -630,7 +630,7 @@ node must be operational to transmit.`,
 				}
 			}
 			s := lst.Stats()
-			sum := pdoWatchSummary{Received: s.Received, Errors: s.Errors, Dropped: dropped.Load()}
+			sum := pdoWatchSummary{Received: s.Received, Errors: s.Errors, Dropped: dropped.Load() + s.EventsDropped}
 			if a.format == "json" {
 				return st.Record("summary", "", sum)
 			}

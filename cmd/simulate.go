@@ -239,7 +239,8 @@ type simSummary struct {
 	State string         `json:"state"`
 	Ticks uint64         `json:"ticks"`
 	// Dropped counts the state changes that found the queue to the
-	// output full and were not written.
+	// output full and were not written, and those go-canopen's handler
+	// queue dropped.
 	Dropped uint64     `json:"dropped"`
 	Stats   node.Stats `json:"stats"`
 }
@@ -490,7 +491,8 @@ nothing else; use vcan0 to talk to it from another canopenctl.`,
 					}
 				}
 			}
-			sum := simSummary{Node: n.NodeID(), State: n.State().String(), Ticks: nTicks, Dropped: dropped.Load(), Stats: n.Stats()}
+			ns := n.Stats()
+			sum := simSummary{Node: n.NodeID(), State: n.State().String(), Ticks: nTicks, Dropped: dropped.Load() + ns.EventsDropped, Stats: ns}
 			if a.format == "json" {
 				return st.Record("summary", "", sum)
 			}
