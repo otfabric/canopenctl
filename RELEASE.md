@@ -6,6 +6,40 @@ with the version bump). It computes the tag, builds the binaries for linux
 publishes the GitHub release with the section of this file that matches the
 version as its notes. Add the section before running it.
 
+## v0.11.1
+
+**Date:** 2026-12-06
+**Previous release:** v0.11.0
+
+No command, flag or output field is added or changed.
+
+### Fixed
+
+- `simulate`: includes the go-canopen v0.11.0 fix for SDO answers after
+  an early NMT reset (go-canopen RELEASE.md, v0.11.0, "Fixed"). An NMT
+  reset that reached the simulated node while it started, before it
+  received NMT commands, could leave its SDO server ignoring every
+  request until the next reset. Now the node answers SDO requests after
+  its boot-up message.
+
+### Changed
+
+- Built on go-canopen v0.11.0 (was v0.10.1) and go-canbus v0.14.0 (was
+  v0.12.0), through go-canbus v0.13.0 (their RELEASE.md files, v0.11.0,
+  v0.13.0 and v0.14.0, "Breaking"). None of their breaking changes
+  reaches canopenctl's commands:
+  - go-canopen moves the frames lost before an RPDO, a PDO, an MPDO or
+    an emergency message to the event directly after the gap. canopenctl
+    shows no per-event loss; the `dropped` totals count the same.
+  - go-canbus deprecates `Subscription.Frames()`; canopenctl does not
+    use it. `monitor` and `mpdo` read their subscriptions with `Receive`,
+    and their `dropped` totals count the same.
+  - go-canbus recovers a panic of an slcan device (`slcan:` interfaces)
+    instead of ending the process; it takes effect only if such a device
+    panics. canopenctl implements no transport and sets no close timeout.
+
+---
+
 ## v0.11.0
 
 **Date:** 2026-12-05
