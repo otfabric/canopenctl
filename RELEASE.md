@@ -6,6 +6,19 @@ with the version bump). It computes the tag, builds the binaries for linux
 publishes the GitHub release with the section of this file that matches the
 version as its notes. Add the section before running it.
 
+## v0.11.3
+
+**Date:** 2026-12-12
+**Previous release:** v0.11.2
+
+No command or flag is added or changed.
+
+### Changed
+
+- Built on go-canbus v0.14.1 (was v0.14.0) (go-canbus RELEASE.md, v0.14.1). go-canbus v0.14.1 only moves go-serial to v0.7.0, which this tool already requires since v0.11.2: nothing else changes.
+
+---
+
 ## v0.11.2
 
 **Date:** 2026-12-12
