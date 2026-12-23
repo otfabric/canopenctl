@@ -6,6 +6,22 @@ with the version bump). It computes the tag, builds the binaries for linux
 publishes the GitHub release with the section of this file that matches the
 version as its notes. Add the section before running it.
 
+## v0.11.4
+
+**Date:** 2026-12-23
+**Previous release:** v0.11.3
+
+No command, flag or exit code is added or changed.
+
+### Changed
+
+- Built on go-canopen v0.12.0 (was v0.11.0) and go-canbus v0.15.0 (was v0.14.1) (go-canopen RELEASE.md, v0.12.0; go-canbus RELEASE.md, v0.15.0).
+  - `simulate`: the `stats` of the JSON `summary` record gain `commandEventsDropped`, `busy`, `eventsDropped` and `uploadEventsDropped` for SDO, and `uploadEventsDropped` for USDO (additions only).
+  - `simulate`: an SDO or USDO transfer that was open when the simulated node was stopped or reset writes nothing afterwards, also once the node runs again.
+  - The other behaviour changes of go-canopen v0.12.0 concern authorizers, dictionary hooks and event handlers of the application, which this tool does not set for its servers.
+- The repository follows otfabric/engineering policy 1.11 (was 1.9).
+
+---
 ## v0.11.3
 
 **Date:** 2026-12-12
